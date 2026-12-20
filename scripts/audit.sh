@@ -26,7 +26,6 @@ check "MaxAuthTries" 3 "$(sudo sshd -T | awk '/^maxauthtries / {print $2}')"
 echo "[2] Межсетевой экран"
 check "Межсетевой экран активен" "active" "$(sudo env LC_ALL=C ufw status | awk '/^Status:/{print $2}')"
 check "Входящий трафик по умолчанию запрещён" deny "$(sudo env LC_ALL=C ufw status verbose | awk '/^Default: .*\(incoming\)/ {print $2}')"
-#         источник данных: sudo ufw status verbose | grep Default
 
 echo "[3] Учётные записи"
 awk -F: '$3>=1000 && $3<65534 {printf "    %s (uid=%s)\n",$1,$3}' /etc/passwd
