@@ -45,5 +45,15 @@ if writable=$(find /var/www/devops-site -perm -o+w -print -quit) &&
 fi
 check "Права каталога сайта и закрытого ключа корректны" yes "$web_permissions"
 
+echo "[5] Контейнеризация"
+check "Docker запущен" active "$(systemctl is-active docker)"
+check "PostgreSQL готов" healthy "$(sudo docker inspect -f '{{.State.Health.Status}}' app-db-1 2>/dev/null)"
+port_policy=no
+if ss -H -tln | awk '$4 ~ /:(5000|5432)$/ && $4 !~ /^127\.0\.0\.1:/ {bad=1} END {exit bad}'; then
+    port_policy=yes
+fi
+check "Порты 5000 и 5432 не слушают внешние адреса" yes "$port_policy"
+check "Права файла окружения" 600 "$(stat -c '%a' /home/devops/app/.env 2>/dev/null)"
+
 echo "Пройдено: $PASS, не пройдено: $FAIL"
 [[ $FAIL -eq 0 ]] && exit 0 || exit 1

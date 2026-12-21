@@ -81,3 +81,9 @@ Nginx и rsync установлены из репозитория Ubuntu. Сай
 Конфигурация `/etc/nginx/sites-available/devops-site` перенаправляет HTTP на HTTPS с кодом 301 и обслуживает TLS 1.2/1.3 на 443. Открытый сертификат `/etc/ssl/certs/devops.crt` доступен для чтения; закрытый ключ `/etc/ssl/private/devops.key` принадлежит root и имеет режим `600`. Ключ открывает главный процесс Nginx, а рабочие процессы обслуживают запросы без доступа к нему.
 
 Сертификат выпущен на 365 дней командой `sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/ssl/private/devops.key -out /etc/ssl/certs/devops.crt -subj '/CN=devops.local' -addext 'subjectAltName=DNS:devops.local'`. Сертификат самоподписанный; клиент проверяет его явно через `curl --cacert ~/devops.crt`. Сценарий `scripts/deploy.sh` синхронизирует `site/` посредством rsync с `--delete --chmod=D755,F644`, используя одно непарольное SSH-соединение, затем проверяет HTTPS. `scripts/audit.sh` проверяет службу и конфигурацию Nginx, остаток срока сертификата не менее 30 дней, отсутствие world-writable файлов сайта и режим `600` закрытого ключа.
+
+## 9. Контейнеризация
+
+Docker Engine 29.10.2 и Compose 5.8.1 установлены из официального apt-репозитория Docker для Ubuntu Noble. Пользователь devops входит в группу docker. Проект находится в /home/devops/app. Файл .env создаётся на ВМ по шаблону .env.example и принадлежит devops с правами 600.
+
+Flask слушает порт 5000, доступный на ВМ только через 127.0.0.1. Порт PostgreSQL не опубликован. Сервисы используют сеть backend, данные PostgreSQL хранятся в томе app_db_data. Nginx передаёт /app/ на http://127.0.0.1:5000/ с заголовками Host, X-Real-IP, X-Forwarded-For и X-Forwarded-Proto.
