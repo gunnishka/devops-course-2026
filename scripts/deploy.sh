@@ -29,4 +29,3 @@ if ! curl --fail --silent --show-error --max-time 10 --cacert "$cert" \
     exit 1
 fi
 printf 'Deployed %s\n' "$(git -C "$root" rev-parse --short HEAD)"
-
