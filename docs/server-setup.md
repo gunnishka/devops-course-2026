@@ -1,6 +1,6 @@
 # Конфигурация виртуальной машины devops-vm
 
-Установлена Ubuntu Server 24.04.5 LTS и OpenSSH. При первом запуске отключены виртуальные IO-APIC и APIC, VirtualBox выделены 2 vCPU; Ubuntu сообщает nproc=1, причина не устранена и добавлены параметры ядра noapic clocksource=acpi_pm из-за остановки ядра с ошибкой IO-APIC. RAM 2048 МБ, диск 25 ГБ.
+Установлена Ubuntu Server 24.04.5 LTS и OpenSSH. При первом запуске отключены виртуальные IO-APIC и APIC, VirtualBox выделены 2 vCPU; Ubuntu сообщает nproc=1, причина не устранена и добавлен параметр ядра clocksource=acpi_pm; установлен один виртуальный IO-APIC отключён из-за остановки ядра с ошибкой IO-APIC. RAM 2048 МБ, диск 25 ГБ.
 
 ## 1. Параметры машины
 
@@ -73,5 +73,6 @@ sudo ufw status verbose
 - 01-clean-install после обновления и выключения Ubuntu.
 - 02-keys-configured после успешного входа по ключу.
 - 03-ssh-hardened после проверки нового порта и отказов входа.
+
 
 
