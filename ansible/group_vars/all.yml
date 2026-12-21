@@ -1,0 +1,6 @@
+---
+app_image: "ghcr.io/gunnishka/devops-ci-app"
+app_tag: "d8cb929d05732de3a6f5de307034575073d8ba20"
+app_container_name: "devops-ci-app"
+app_host_port: 5000
+app_internal_port: 5000

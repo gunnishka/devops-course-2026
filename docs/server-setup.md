@@ -87,3 +87,11 @@ Nginx и rsync установлены из репозитория Ubuntu. Сай
 Docker Engine 29.10.2 и Compose 5.8.1 установлены из официального apt-репозитория Docker для Ubuntu Noble. Пользователь devops входит в группу docker. Проект находится в /home/devops/app. Файл .env создаётся на ВМ по шаблону .env.example и принадлежит devops с правами 600.
 
 Flask слушает порт 5000, доступный на ВМ только через 127.0.0.1. Порт PostgreSQL не опубликован. Сервисы используют сеть backend, данные PostgreSQL хранятся в томе app_db_data. Nginx передаёт /app/ на http://127.0.0.1:5000/ с заголовками Host, X-Real-IP, X-Forwarded-For и X-Forwarded-Proto.
+
+## 10. Ansible
+
+Проект расположен в ansible/ и запускается из файловой системы WSL. Управляемый узел devops-pr11 доступен по адресу 192.168.56.110. Первичный запуск использует inventory/bootstrap.ini и пользователя student, повторные запуски используют inventory/prod.ini и ключ пользователя devops. Ключ хоста сверяется по консоли ВМ.
+
+Роль base устанавливает Docker и зависимости. Роль ssh добавляет пользователя и ключ до отключения парольного входа и настраивает UFW. Роль nginx проксирует HTTP на 127.0.0.1:5000. Роль app загружает ghcr.io/gunnishka/devops-ci-app:d8cb929d05732de3a6f5de307034575073d8ba20 и проверяет /health.
+
+Из ansible/ сначала выполняется ansible-playbook -i inventory/bootstrap.ini site.yml --ask-pass --ask-become-pass, затем ansible-playbook site.yml. Проверка без изменений выполняется командой ansible-playbook verify.yml.
