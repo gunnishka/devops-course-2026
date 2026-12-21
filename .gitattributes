@@ -1,1 +1,2 @@
 scripts/audit.sh text eol=lf
+scripts/deploy.sh text eol=lf
