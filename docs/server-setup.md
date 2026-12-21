@@ -73,3 +73,11 @@ sudo ufw status verbose
 - 01-clean-install после обновления и выключения Ubuntu.
 - 02-keys-configured после успешного входа по ключу.
 - 03-ssh-hardened после проверки нового порта 2222, до включения UFW.
+
+## 8. Nginx, TLS и публикация сайта
+
+Nginx и rsync установлены из репозитория Ubuntu. Сайт размещён в `/var/www/devops-site`, каталог принадлежит `devops:devops` и имеет режим `755`; файлы принадлежат `devops:devops` и имеют режим `644`. Веб-процессы `www-data` могут читать файлы, но не изменять их. Стандартная конфигурация отключена, активна ссылка `sites-enabled/devops-site`.
+
+Конфигурация `/etc/nginx/sites-available/devops-site` перенаправляет HTTP на HTTPS с кодом 301 и обслуживает TLS 1.2/1.3 на 443. Открытый сертификат `/etc/ssl/certs/devops.crt` доступен для чтения; закрытый ключ `/etc/ssl/private/devops.key` принадлежит root и имеет режим `600`. Ключ открывает главный процесс Nginx, а рабочие процессы обслуживают запросы без доступа к нему.
+
+Сертификат выпущен на 365 дней командой `sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/ssl/private/devops.key -out /etc/ssl/certs/devops.crt -subj '/CN=devops.local' -addext 'subjectAltName=DNS:devops.local'`. Сертификат самоподписанный; клиент проверяет его явно через `curl --cacert ~/devops.crt`. Сценарий `scripts/deploy.sh` синхронизирует `site/` посредством rsync с `--delete --chmod=D755,F644`, используя одно непарольное SSH-соединение, затем проверяет HTTPS. `scripts/audit.sh` проверяет службу и конфигурацию Nginx, остаток срока сертификата не менее 30 дней, отсутствие world-writable файлов сайта и режим `600` закрытого ключа.
