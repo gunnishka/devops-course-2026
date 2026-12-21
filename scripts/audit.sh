@@ -30,5 +30,20 @@ check "Входящий трафик по умолчанию запрещён" d
 echo "[3] Учётные записи"
 awk -F: '$3>=1000 && $3<65534 {printf "    %s (uid=%s)\n",$1,$3}' /etc/passwd
 
+echo "[4] Веб-сервер"
+check "Nginx запущен" active "$(systemctl is-active nginx)"
+nginx_config=no
+if sudo nginx -t >/dev/null 2>&1; then nginx_config=yes; fi
+check "Конфигурация Nginx корректна" yes "$nginx_config"
+cert_valid=no
+if openssl x509 -in /etc/ssl/certs/devops.crt -noout -checkend "${CERT_MIN_SECONDS:-2592000}" >/dev/null 2>&1; then cert_valid=yes; fi
+check "Остаток срока действия сертификата достаточен" yes "$cert_valid"
+web_permissions=no
+if writable=$(find /var/www/devops-site -perm -o+w -print -quit) &&
+    [[ -z "$writable" && "$(sudo stat -c '%a' /etc/ssl/private/devops.key)" = 600 ]]; then
+    web_permissions=yes
+fi
+check "Права каталога сайта и закрытого ключа корректны" yes "$web_permissions"
+
 echo "Пройдено: $PASS, не пройдено: $FAIL"
 [[ $FAIL -eq 0 ]] && exit 0 || exit 1
